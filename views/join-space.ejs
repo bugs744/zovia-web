@@ -480,6 +480,7 @@
                 </p>
             <% } %>
             
+            <% if (!(appConfig && appConfig.handlesLink)) { %>
             <div class="space-details">
                 <div class="detail-item">
                     <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -504,9 +505,10 @@
                     Admin approval required
                 </div>
             </div>
+            <% } %>
             
             <button class="primary-button" onclick="handleJoinSpace()">
-                Join Space in <%= appDisplayName || 'Zovia' %>
+                <%= appConfig && appConfig.handlesLink ? 'Open in' : 'Join Space in' %> <%= appDisplayName || 'Zovia' %>
             </button>
             
             <div class="loading-state" id="loadingState">
@@ -534,6 +536,9 @@
         
         <!-- Download Section -->
         <div class="download-section">
+            <% if (appConfig && appConfig.handlesLink && !appConfig.iosUrl && !appConfig.androidUrl) { %>
+            <p class="download-text"><%= appDisplayName %> is coming soon to the App Store and Google Play.</p>
+            <% } else { %>
             <p class="download-text">Don't have <%= appDisplayName || 'the app' %> yet?</p>
             <div class="store-buttons">
                 <% if (appConfig && appConfig.iosUrl) { %>
@@ -558,6 +563,7 @@
                     </div>
                 <% } %>
             </div>
+            <% } %>
         </div>
     </div>
     
@@ -572,8 +578,10 @@
             id: "<%= appId || 'zistil' %>",
             displayName: "<%= appDisplayName || 'Zistil' %>",
             scheme: "<%= appConfig && appConfig.scheme || 'zistil' %>",
-            iosUrl: "<%= appConfig && appConfig.iosUrl || 'https://apps.apple.com/us/app/zistil-store-pack-protect/id6747452682' %>",
-            androidUrl: "<%= appConfig && appConfig.androidUrl || '' %>"
+            iosUrl: "<%= appConfig && appConfig.iosUrl || (appConfig && appConfig.handlesLink ? '' : 'https://apps.apple.com/us/app/zistil-store-pack-protect/id6747452682') %>",
+            androidUrl: "<%= appConfig && appConfig.androidUrl || '' %>",
+            androidPackage: "<%= appConfig && appConfig.handlesLink ? appConfig.androidPackage : '' %>",
+            handlesLink: <%= appConfig && appConfig.handlesLink ? 'true' : 'false' %>
         };
         
         function handleJoinSpace() {
@@ -583,6 +591,21 @@
             const token = "<%= inviteToken %>";
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
+
+            // An app that takes the link is opened straight from the tap: the
+            // page cannot tell whether it is installed, so it says no more
+            // than where to get it.
+            if (appConfig.handlesLink && (isIOS || isAndroid)) {
+                // With no store listing yet, a phone without the app stays
+                // on this page.
+                const stay = appConfig.androidUrl
+                    ? ''
+                    : `S.browser_fallback_url=${encodeURIComponent(window.location.href)};`;
+                window.location.href = isAndroid
+                    ? `intent://join/${token}#Intent;scheme=${appConfig.scheme};package=${appConfig.androidPackage};${stay}end`
+                    : `${appConfig.scheme}://join/${token}`;
+                return;
+            }
             
             // Show loading state
             button.style.display = 'none';

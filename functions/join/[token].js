@@ -62,6 +62,41 @@ async function fetchParse(path, params) {
   return res.json();
 }
 
+// Only letters and digits reach the page, at a code's length.
+const CODE_SHAPE = /^[A-Za-z0-9]{4,12}$/;
+
+async function householdInvite(appId, token) {
+  if (!CODE_SHAPE.test(token)) {
+    return errorPage(404, 'Invalid Invite', 'This invite link is not complete.');
+  }
+  const platform = getAppConfigForSpace(appId);
+  const appRow = await lookupAppVersion(appId);
+  const appDisplayName = appRow?.appDisplayName || platform.displayName;
+  return htmlResponse(
+    renderJoinSpace(
+      {
+        spaceName: 'A household',
+        spaceDescription: null,
+        memberCount: 0,
+        ownerName: null,
+        inviteToken: token.toUpperCase(),
+        spaceType: 'private',
+        appId,
+        appDisplayName,
+        appConfig: {
+          scheme: platform.scheme,
+          androidPackage: platform.androidPackage,
+          iosUrl: appRow?.storeUrliOS || '',
+          androidUrl: appRow?.storeUrlAndroid || '',
+          primaryColor: appRow?.primaryColor || platform.primaryColor,
+          handlesLink: true,
+        },
+      },
+      escapeHtml,
+    ),
+  );
+}
+
 async function lookupAppVersion(appId) {
   try {
     const body = await fetchParse('/classes/ZoviaAppVersions', {
@@ -79,6 +114,12 @@ export async function onRequestGet(context) {
   const { token } = params;
   const url = new URL(request.url);
   const explicitAppId = url.searchParams.get('app');
+
+  // A Matineo invite shows nothing about the household: no lookup, so nobody
+  // holding a code learns a name from the web. The app checks the code.
+  if (explicitAppId?.toLowerCase() === 'matineo') {
+    return householdInvite('matineo', token);
+  }
 
   try {
     const spaceBody = await fetchParse('/classes/ZUserGroup', {

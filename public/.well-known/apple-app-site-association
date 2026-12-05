@@ -13,7 +13,23 @@
         "components": [
           {
             "/": "/join/*",
+            "?": { "app": "matineo" },
+            "exclude": true,
+            "comment": "Matineo invites open Matineo only"
+          },
+          {
+            "/": "/join/*",
             "comment": "Zovia space invite links"
+          }
+        ]
+      },
+      {
+        "appIDs": ["RX8B46BS6H.studio.zovia.matineo"],
+        "components": [
+          {
+            "/": "/join/*",
+            "?": { "app": "matineo" },
+            "comment": "Matineo household invite links"
           }
         ]
       }

@@ -42,6 +42,18 @@ const APP_CONFIGS = {
     androidPackage: 'studio.zovia.zarden',
   },
 
+  // Matineo has no ZoviaAppVersions row yet, so its name and colour are here
+  // until it does (the row wins). handlesLink: its invite page reads nothing
+  // about the household (see functions/join/[token].js).
+  'matineo': {
+    id: 'matineo',
+    scheme: 'zovia-matineo',
+    androidPackage: 'studio.zovia.matineo',
+    displayName: 'Matineo',
+    primaryColor: '#D6007B',
+    handlesLink: true,
+  },
+
   'zatch': {
     id: 'zatch',
     scheme: 'zatch',
@@ -116,6 +128,7 @@ function detectAppId(options = {}) {
     if (userAgent.includes('Zupply')) return 'zupply';
     if (userAgent.includes('Zynq')) return 'zynq';
     if (userAgent.includes('Zarden')) return 'zarden';
+    if (userAgent.includes('Matineo')) return 'matineo';
     if (userAgent.includes('Zatch')) return 'zatch';
   }
 
@@ -127,6 +140,7 @@ function detectAppId(options = {}) {
     if (referer.includes('zupply')) return 'zupply';
     if (referer.includes('zynq')) return 'zynq';
     if (referer.includes('zarden')) return 'zarden';
+    if (referer.includes('matineo')) return 'matineo';
     if (referer.includes('zatch')) return 'zatch';
   }
   
