@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Join <%= spaceName %> on <%= appDisplayName || 'Zovia' %></title>
+    <title>Your invite to <%= appDisplayName || 'Zovia' %></title>
     
     <!-- OpenGraph for link previews -->
-    <meta property="og:title" content="Join <%= spaceName %> on <%= appDisplayName || 'Zovia' %>" />
+    <meta property="og:title" content="Your invite to <%= appDisplayName || 'Zovia' %>" />
     <meta property="og:description" content="You're invited to join a collaborative space on <%= appDisplayName || 'Zovia' %>" />
     <meta property="og:image" content="/images/zovia-og.png" />
     <meta property="og:url" content="https://invite.zovia.studio/join/<%= inviteToken %>" />
@@ -149,33 +149,6 @@
         }
         
         /* Space details - vibrant accent */
-        .space-details {
-            background: linear-gradient(135deg, #00CED115 0%, #7FFFD415 100%); /* parrotfish + tableCoral subtle */
-            border: 1px solid #00CED133;
-            border-radius: 12px;
-            padding: 16px;
-            margin: 16px 0 20px;
-        }
-        
-        .detail-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 12px;
-            font-size: 14px;
-            color: rgba(184, 212, 234, 0.9); /* foamWhite */
-        }
-        
-        .detail-item:last-child {
-            margin-bottom: 0;
-        }
-        
-        .detail-icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 12px;
-            opacity: 0.7;
-        }
-        
         /* Primary button — per-app brand accent */
         .primary-button {
             width: 100%;
@@ -287,29 +260,6 @@
         }
         
         /* Loading and success states */
-        .loading-state {
-            display: none;
-            text-align: center;
-            padding: 20px;
-            font-size: 16px;
-            opacity: 0.8;
-        }
-        
-        .loading-state.active {
-            display: block;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        
-        .loading-spinner {
-            width: 24px;
-            height: 24px;
-            border: 2px solid rgba(243, 241, 236, 0.2);
-            border-top: 2px solid #F3F1EC;
-            border-radius: 50%;
-            margin: 0 auto 12px;
-            animation: spin 1s linear infinite;
-        }
-        
         /* Invite code section */
         .invite-code-section {
             margin-top: 20px;
@@ -424,11 +374,6 @@
             50% { opacity: 1; }
         }
         
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        
         /* Success toast - darker ecosystem colors */
         .success-toast {
             position: fixed;
@@ -468,53 +413,10 @@
             
             <div class="invite-label">You're invited to join</div>
             <h1 class="space-name"><%= spaceName %></h1>
-            <% if (ownerName && ownerName !== 'Space Admin') { %>
-                <p style="text-align: center; opacity: 0.7; margin-bottom: 8px; font-size: 14px;">
-                    by <%= ownerName %>
-                </p>
-            <% } %>
-            
-            <% if (spaceDescription) { %>
-                <p style="text-align: center; opacity: 0.7; margin-bottom: 24px; font-size: 15px;">
-                    <%= spaceDescription %>
-                </p>
-            <% } %>
-            
-            <% if (!(appConfig && appConfig.handlesLink)) { %>
-            <div class="space-details">
-                <div class="detail-item">
-                    <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                    </svg>
-                    <%= spaceType === 'public' ? 'Public' : 'Private' %> Space
-                </div>
-                
-                <% if (memberCount > 0) { %>
-                <div class="detail-item">
-                    <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                    <%= memberCount %> member<%= memberCount !== 1 ? 's' : '' %>
-                </div>
-                <% } %>
-                
-                <div class="detail-item">
-                    <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                    </svg>
-                    Admin approval required
-                </div>
-            </div>
-            <% } %>
             
             <button class="primary-button" onclick="handleJoinSpace()">
-                <%= appConfig && appConfig.handlesLink ? 'Open in' : 'Join Space in' %> <%= appDisplayName || 'Zovia' %>
+                Open in <%= appDisplayName || 'Zovia' %>
             </button>
-            
-            <div class="loading-state" id="loadingState">
-                <div class="loading-spinner"></div>
-                Preparing your invitation...
-            </div>
             
             <!-- Invite code section -->
             <div class="invite-code-section">
@@ -535,19 +437,20 @@
         </div>
         
         <!-- Download Section -->
+        <% if (!appConfig.storesUnknown) { %>
         <div class="download-section">
-            <% if (appConfig && appConfig.handlesLink && !appConfig.iosUrl && !appConfig.androidUrl) { %>
+            <% if (!appConfig.iosUrl && !appConfig.androidUrl) { %>
             <p class="download-text"><%= appDisplayName %> is coming soon to the App Store and Google Play.</p>
             <% } else { %>
             <p class="download-text">Don't have <%= appDisplayName || 'the app' %> yet?</p>
             <div class="store-buttons">
-                <% if (appConfig && appConfig.iosUrl) { %>
+                <% if (appConfig.iosUrl) { %>
                     <a href="<%= appConfig.iosUrl %>" class="store-button">
                         <img src="/images/apple_store.svg" alt="Download on the App Store" />
                     </a>
                 <% } %>
                 
-                <% if (appConfig && appConfig.androidUrl) { %>
+                <% if (appConfig.androidUrl) { %>
                     <a href="<%= appConfig.androidUrl %>" class="store-button">
                         <img src="/images/google_play.png" alt="Get it on Google Play" />
                     </a>
@@ -565,40 +468,32 @@
             </div>
             <% } %>
         </div>
+        <% } %>
     </div>
     
     <!-- Success Toast -->
     <div class="success-toast" id="successToast">
-        ✓ Redirecting to <%= appDisplayName || 'Zovia' %>...
     </div>
     
     <script>
         // App configuration
         const appConfig = {
-            id: "<%= appId || 'zistil' %>",
-            displayName: "<%= appDisplayName || 'Zistil' %>",
-            scheme: "<%= appConfig && appConfig.scheme || 'zistil' %>",
-            iosUrl: "<%= appConfig && appConfig.iosUrl || (appConfig && appConfig.handlesLink ? '' : 'https://apps.apple.com/us/app/zistil-store-pack-protect/id6747452682') %>",
-            androidUrl: "<%= appConfig && appConfig.androidUrl || '' %>",
-            androidPackage: "<%= appConfig && appConfig.handlesLink ? appConfig.androidPackage : '' %>",
-            handlesLink: <%= appConfig && appConfig.handlesLink ? 'true' : 'false' %>
+            scheme: "<%= appConfig.scheme %>",
+            inPlayStore: <%= appConfig.androidUrl ? 'true' : 'false' %>,
+            androidPackage: "<%= appConfig.androidPackage %>"
         };
         
+        // The app is opened straight from the tap: the page cannot tell whether
+        // it is installed, so it says no more than where to get it.
         function handleJoinSpace() {
-            const button = document.querySelector('.primary-button');
-            const loadingState = document.getElementById('loadingState');
-            const successToast = document.getElementById('successToast');
             const token = "<%= inviteToken %>";
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
 
-            // An app that takes the link is opened straight from the tap: the
-            // page cannot tell whether it is installed, so it says no more
-            // than where to get it.
-            if (appConfig.handlesLink && (isIOS || isAndroid)) {
+            if (isIOS || isAndroid) {
                 // With no store listing yet, a phone without the app stays
                 // on this page.
-                const stay = appConfig.androidUrl
+                const stay = appConfig.inPlayStore
                     ? ''
                     : `S.browser_fallback_url=${encodeURIComponent(window.location.href)};`;
                 window.location.href = isAndroid
@@ -606,123 +501,11 @@
                     : `${appConfig.scheme}://join/${token}`;
                 return;
             }
-            
-            // Show loading state
-            button.style.display = 'none';
-            loadingState.classList.add('active');
-            
-            // Create a timeout to handle if app doesn't open
-            let appOpened = false;
-            
-            // Try to detect if app opens by checking if page becomes hidden
-            document.addEventListener('visibilitychange', function() {
-                if (document.hidden) {
-                    appOpened = true;
-                }
-            });
-            
-            setTimeout(() => {
-                if (isIOS) {
-                    // Try to open app with custom scheme
-                    const startTime = Date.now();
-                    
-                    // Create invisible iframe to attempt deep link (prevents error dialogs)
-                    const iframe = document.createElement('iframe');
-                    iframe.style.display = 'none';
-                    iframe.src = `${appConfig.scheme}://join/${token}`;
-                    document.body.appendChild(iframe);
-                    
-                    // Check if app opened after a delay
-                    setTimeout(() => {
-                        document.body.removeChild(iframe);
-                        const endTime = Date.now();
-                        
-                        // If we're still here and not much time passed, app probably isn't installed
-                        if (!appOpened && (endTime - startTime) < 3000) {
-                            // Update UI to show download option
-                            loadingState.classList.remove('active');
-                            successToast.textContent = `📲 ${appConfig.displayName} app not found. Tap App Store link to download.`;
-                            successToast.classList.add('show');
-                            
-                            // Auto-hide toast after 5 seconds
-                            setTimeout(() => {
-                                successToast.classList.remove('show');
-                            }, 5000);
-                            
-                            // Change button to download
-                            button.textContent = `Download ${appConfig.displayName} from App Store`;
-                            button.style.display = 'block';
-                            button.onclick = function() {
-                                window.location.href = appConfig.iosUrl;
-                            };
-                        } else {
-                            // App likely opened, restore button after delay
-                            setTimeout(() => {
-                                button.style.display = 'block';
-                                loadingState.classList.remove('active');
-                                successToast.classList.remove('show');
-                            }, 2000);
-                        }
-                    }, 2500);
-                    
-                } else if (isAndroid) {
-                    // Handle Android - check if app is available
-                    if (appConfig.androidUrl && appConfig.androidUrl.trim() !== '') {
-                        // Try to open Android app
-                        const startTime = Date.now();
-                        const intentUrl = `intent://join/${token}#Intent;scheme=${appConfig.scheme};package=${appConfig.androidPackage || 'studio.zovia.zentry.android'};end`;
-                        
-                        // Try intent URL first
-                        window.location.href = intentUrl;
-                        
-                        setTimeout(() => {
-                            // If still here, app might not be installed
-                            loadingState.classList.remove('active');
-                            successToast.textContent = `📲 ${appConfig.displayName} app not found. Tap Google Play link to download.`;
-                            successToast.classList.add('show');
-                            
-                            // Change button to download
-                            button.textContent = `Download ${appConfig.displayName} from Google Play`;
-                            button.style.display = 'block';
-                            button.onclick = function() {
-                                window.location.href = appConfig.androidUrl;
-                            };
-                            
-                            // Auto-hide after 5 seconds
-                            setTimeout(() => {
-                                successToast.classList.remove('show');
-                            }, 5000);
-                        }, 2500);
-                    } else {
-                        // Android version not available yet
-                        setTimeout(() => {
-                            loadingState.classList.remove('active');
-                            successToast.textContent = `🚀 ${appConfig.displayName} Android version coming soon!`;
-                            successToast.classList.add('show');
-                            button.style.display = 'block';
-                            
-                            // Auto-hide after 5 seconds
-                            setTimeout(() => {
-                                successToast.classList.remove('show');
-                            }, 5000);
-                        }, 1000);
-                    }
-                    
-                } else {
-                    // Desktop or other
-                    setTimeout(() => {
-                        loadingState.classList.remove('active');
-                        successToast.textContent = '📱 Please visit this link on your mobile device';
-                        successToast.classList.add('show');
-                        button.style.display = 'block';
-                        
-                        // Auto-hide after 5 seconds
-                        setTimeout(() => {
-                            successToast.classList.remove('show');
-                        }, 5000);
-                    }, 1000);
-                }
-            }, 1500);
+
+            const toast = document.getElementById('successToast');
+            toast.textContent = '📱 Please visit this link on your mobile device';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 5000);
         }
         
         function copyCode() {
@@ -777,14 +560,6 @@
                 }, 2000);
             });
         }
-        
-        // Platform detection for dynamic content
-        window.addEventListener('DOMContentLoaded', () => {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-            const isAndroid = /Android/.test(navigator.userAgent);
-            
-            // You can customize content based on platform if needed
-        });
     </script>
 </body>
 </html>

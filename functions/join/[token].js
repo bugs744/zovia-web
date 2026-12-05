@@ -1,16 +1,20 @@
 // Cloudflare Pages Function: renders the invite landing page.
-// Route: GET /join/:token
+// Route: GET /join/:token?app=<appId>
+//
+// The page reads nothing about the household, so nobody holding or guessing a
+// code learns anything from the web. It shows the code, a button that opens the
+// app, and where to get the app. The app checks the code when it joins.
+// ZUserGroup is closed to this key on purpose: do not read it here.
 //
 // Data flow per request:
-//   1. Look up ZUserGroup by inviteToken → get space details
-//   2. detectAppId(...) picks which Zovia app the invite is for
-//   3. Look up ZoviaAppVersions for that app → get brand color, store URLs,
-//      display name, tagline (DB is the source of truth for these)
-//   4. Merge with app-configs.js platform wiring (URL scheme, Android
-//      package name — not in the DB)
-//   5. Render the precompiled join-space template
+//   1. detectAppId(...) picks which Zovia app the invite is for
+//   2. Look up ZoviaAppVersions for that app: brand color, store URLs and
+//      display name (DB is the source of truth for these)
+//   3. Merge with app-configs.js platform wiring (URL scheme, Android
+//      package name; not in the DB)
+//   4. Render the precompiled join-space template
 //
-// Templates are precompiled at build time — see scripts/build-templates.js.
+// Templates are precompiled at build time: see scripts/build-templates.js.
 // This file uses native fetch (no axios) since Cloudflare Workers run V8
 // isolates, not Node.
 
@@ -65,120 +69,55 @@ async function fetchParse(path, params) {
 // Only letters and digits reach the page, at a code's length.
 const CODE_SHAPE = /^[A-Za-z0-9]{4,12}$/;
 
-async function householdInvite(appId, token) {
-  if (!CODE_SHAPE.test(token)) {
-    return errorPage(404, 'Invalid Invite', 'This invite link is not complete.');
-  }
-  const platform = getAppConfigForSpace(appId);
-  const appRow = await lookupAppVersion(appId);
-  const appDisplayName = appRow?.appDisplayName || platform.displayName;
-  return htmlResponse(
-    renderJoinSpace(
-      {
-        spaceName: 'A household',
-        spaceDescription: null,
-        memberCount: 0,
-        ownerName: null,
-        inviteToken: token.toUpperCase(),
-        spaceType: 'private',
-        appId,
-        appDisplayName,
-        appConfig: {
-          scheme: platform.scheme,
-          androidPackage: platform.androidPackage,
-          iosUrl: appRow?.storeUrliOS || '',
-          androidUrl: appRow?.storeUrlAndroid || '',
-          primaryColor: appRow?.primaryColor || platform.primaryColor,
-          handlesLink: true,
-        },
-      },
-      escapeHtml,
-    ),
-  );
-}
-
+// { row, failed }: no row and a failed read differ, because only the first
+// means the app has no store listing.
 async function lookupAppVersion(appId) {
   try {
     const body = await fetchParse('/classes/ZoviaAppVersions', {
       where: JSON.stringify({ appName: appId }),
       limit: '1',
     });
-    return body.results?.[0] || null;
+    return { row: body.results?.[0] || null, failed: false };
   } catch {
-    return null;
+    return { row: null, failed: true };
   }
 }
 
 export async function onRequestGet(context) {
   const { request, params } = context;
   const { token } = params;
-  const url = new URL(request.url);
-  const explicitAppId = url.searchParams.get('app');
 
-  // A Matineo invite shows nothing about the household: no lookup, so nobody
-  // holding a code learns a name from the web. The app checks the code.
-  if (explicitAppId?.toLowerCase() === 'matineo') {
-    return householdInvite('matineo', token);
+  if (!CODE_SHAPE.test(token)) {
+    return errorPage(404, 'Invalid Invite', 'This invite link is not complete.');
   }
 
-  try {
-    const spaceBody = await fetchParse('/classes/ZUserGroup', {
-      where: JSON.stringify({ inviteToken: token }),
-      limit: '1',
-    });
+  const appId = detectAppId({
+    explicitAppId: new URL(request.url).searchParams.get('app'),
+    userAgent: request.headers.get('User-Agent'),
+    referer: request.headers.get('Referer'),
+    defaultAppId: 'zistil',
+  });
+  const platform = getAppConfigForSpace(appId);
+  const { row, failed } = await lookupAppVersion(appId);
 
-    const space = spaceBody.results?.[0];
-    if (!space) {
-      return errorPage(
-        404,
-        'Invalid Invite',
-        'This invite link is invalid or has expired.',
-      );
-    }
-
-    const detectedAppId = detectAppId({
-      explicitAppId,
-      spaceMetadata: space,
-      userAgent: request.headers.get('User-Agent'),
-      referer: request.headers.get('Referer'),
-      defaultAppId: 'zistil',
-    });
-
-    const platform = getAppConfigForSpace(detectedAppId, space.objectId);
-    const appRow = await lookupAppVersion(detectedAppId);
-
-    // DB wins for display + branding + store URLs; code owns platform wiring.
-    const appConfig = {
-      scheme: platform.scheme,
-      androidPackage: platform.androidPackage,
-      iosUrl: appRow?.storeUrliOS || '',
-      androidUrl: appRow?.storeUrlAndroid || '',
-      primaryColor: appRow?.primaryColor || '#3498DB',
-    };
-
-    const appDisplayName = appRow?.appDisplayName || detectedAppId;
-
-    return htmlResponse(
-      renderJoinSpace(
-        {
-          spaceName: space.name,
-          spaceDescription: space.description || null,
-          memberCount: space.memberCount || 0,
-          ownerName: space.ownerName || 'Space Admin',
-          inviteToken: token,
-          spaceType: space.type || 'private',
-          appId: detectedAppId,
-          appDisplayName,
-          appConfig,
+  return htmlResponse(
+    renderJoinSpace(
+      {
+        spaceName: platform.inviteTitle || 'A shared space',
+        inviteToken: token.toUpperCase(),
+        appId,
+        appDisplayName: row?.appDisplayName || platform.displayName || 'Zovia',
+        // DB wins for display, branding and store URLs; code owns wiring.
+        appConfig: {
+          scheme: platform.scheme,
+          androidPackage: platform.androidPackage,
+          iosUrl: row?.storeUrliOS || '',
+          androidUrl: row?.storeUrlAndroid || '',
+          primaryColor: row?.primaryColor || platform.primaryColor || '#3498DB',
+          storesUnknown: failed,
         },
-        escapeHtml,
-      ),
-    );
-  } catch (err) {
-    return errorPage(
-      500,
-      'Something went wrong',
-      "We couldn't load this invite. Please try again later.",
-    );
-  }
+      },
+      escapeHtml,
+    ),
+  );
 }

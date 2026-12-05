@@ -24,11 +24,7 @@ const TEMPLATE_LOCALS = {
   'error': ['title', 'message'],
   'join-space': [
     'spaceName',
-    'spaceDescription',
-    'memberCount',
-    'ownerName',
     'inviteToken',
-    'spaceType',
     'appId',
     'appDisplayName',
     'appConfig',

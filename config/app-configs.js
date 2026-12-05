@@ -8,50 +8,70 @@ const APP_CONFIGS = {
   // name) is hardcoded here since those aren't in the DB.
   'zistil': {
     id: 'zistil',
+    displayName: 'Zistil',
     scheme: 'zovia-zistil',
     androidPackage: 'studio.zovia.zentry.android',  // historical, locked to Play Console
   },
 
   'zots': {
     id: 'zots',
+    displayName: 'Zots',
     scheme: 'zovia-zots',
     androidPackage: 'studio.zovia.zots',
   },
 
   'zyve': {
     id: 'zyve',
+    displayName: 'Zyve',
     scheme: 'zovia-zyve',
     androidPackage: 'studio.zovia.zyve',
   },
 
   'zupply': {
     id: 'zupply',
+    displayName: 'Zupply',
     scheme: 'zovia-zupply',
     androidPackage: 'studio.zovia.zupply',
   },
 
   'zynq': {
     id: 'zynq',
+    displayName: 'Zynq',
     scheme: 'zovia-zynq',
     androidPackage: 'studio.zovia.zynq',
   },
 
   'zarden': {
     id: 'zarden',
+    displayName: 'Zarden',
     scheme: 'zovia-zarden',
     androidPackage: 'studio.zovia.zarden',
   },
 
-  // Matineo has no ZoviaAppVersions row yet, so its name and colour are here
-  // until it does (the row wins). handlesLink: its invite page reads nothing
-  // about the household (see functions/join/[token].js).
+  // Stamps and Matineo have no ZoviaAppVersions row yet, so their name and
+  // colour are here until they do (the row wins).
+  'stamps': {
+    id: 'stamps',
+    displayName: 'Stamps',
+    scheme: 'zovia-stamps',
+    androidPackage: 'studio.zovia.stamps',
+    primaryColor: '#4A2C1A',
+  },
+
+  'comingup': {
+    id: 'comingup',
+    displayName: 'Coming Up',
+    scheme: 'zovia-comingup',
+    androidPackage: 'studio.zovia.comingup',
+  },
+
   'matineo': {
     id: 'matineo',
     scheme: 'zovia-matineo',
     androidPackage: 'studio.zovia.matineo',
     displayName: 'Matineo',
     primaryColor: '#D6007B',
-    handlesLink: true,
+    inviteTitle: 'A household',
   },
 
   'zatch': {
