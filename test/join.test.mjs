@@ -159,3 +159,41 @@ test('when the store lookup fails the page still works and claims nothing about 
   assert.doesNotMatch(html, /coming soon|yet\?|apps\.apple|play\.google/i);
   assert.equal(tap(html, IPHONE).href, 'zovia-zupply://join/AB12CD');
 });
+
+async function getWith(path, { headers = {}, row = null } = {}) {
+  const url = new URL(`https://invite.zovia.studio${path}`);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ results: row ? [row] : [] });
+  try {
+    const response = await onRequestGet({
+      request: new Request(url, { headers }),
+      params: { token: decodeURIComponent(url.pathname.split('/')[2]) },
+    });
+    return { status: response.status, html: await response.text() };
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+test('hostile ZoviaAppVersions values, User-Agent and Referer cannot add markup or script', async () => {
+  const { status, html } = await getWith('/join/AB12CD?app=zupply', {
+    headers: { 'User-Agent': '"><script>ua()</script>', Referer: '"><script>ref()</script>' },
+    row: {
+      appDisplayName: 'X</title><script>name()</script>',
+      primaryColor: 'red;}</style><script>css()</script>',
+      storeUrliOS: 'https://apps.apple.com/app/x" onclick="ios()',
+      storeUrlAndroid: "https://play.google.com/x' onclick='and()",
+    },
+  });
+  assert.equal(status, 200);
+  assert.equal((html.match(/<script>/g) || []).length, 1, 'only the page script');
+  assert.equal((html.match(/<\/style>/g) || []).length, 2, 'only the two page style blocks close');
+  assert.doesNotMatch(html, /onclick="ios|onclick='and|<\/title><script/);
+});
+
+test('an app name that is an Object prototype key falls back to Zistil', async () => {
+  for (const app of ['constructor', '__proto__', 'hasOwnProperty', 'valueOf']) {
+    const { html } = await getWith(`/join/AB12CD?app=${app}`);
+    assert.match(html, /scheme: "zovia-zistil"/, app);
+  }
+});

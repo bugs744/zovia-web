@@ -96,7 +96,10 @@ const APP_CONFIGS = {
  */
 function getAppConfig(appId) {
   const normalizedId = (appId || '').toLowerCase().trim();
-  return APP_CONFIGS[normalizedId] || APP_CONFIGS['default'];
+  // Own keys only: ?app=constructor must not pass as an app.
+  return Object.hasOwn(APP_CONFIGS, normalizedId)
+    ? APP_CONFIGS[normalizedId]
+    : APP_CONFIGS['default'];
 }
 
 /**
@@ -131,7 +134,7 @@ function detectAppId(options = {}) {
   } = options;
   
   // 1. Explicit app ID (highest priority)
-  if (explicitAppId && APP_CONFIGS[explicitAppId.toLowerCase()]) {
+  if (explicitAppId && Object.hasOwn(APP_CONFIGS, explicitAppId.toLowerCase())) {
     return explicitAppId.toLowerCase();
   }
   
