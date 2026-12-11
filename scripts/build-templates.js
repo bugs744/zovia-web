@@ -22,6 +22,14 @@ const OUT_FILE = path.join(__dirname, '..', 'functions', '_templates.js');
 // in sync with the EJS files — new <%= var %> interpolations must be added.
 const TEMPLATE_LOCALS = {
   'error': ['title', 'message'],
+  'title': [
+    'heading',
+    'appDisplayName',
+    'deepLink',
+    'iosUrl',
+    'androidUrl',
+    'primaryColor',
+  ],
   'join-space': [
     'spaceName',
     'inviteToken',

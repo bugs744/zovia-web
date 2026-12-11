@@ -219,3 +219,127 @@ spaceName = __locals.spaceName,
 }
 
 };
+
+export const renderTitle = function anonymous(locals, escapeFn, include, rethrow
+) {
+"use strict";
+rethrow = rethrow || function rethrow(err, str, flnm, lineno, esc) {
+  var lines = str.split('\n');
+  var start = Math.max(lineno - 3, 0);
+  var end = Math.min(lines.length, lineno + 3);
+  var filename = esc(flnm);
+  // Error context
+  var context = lines.slice(start, end).map(function (line, i){
+    var curr = i + start + 1;
+    return (curr == lineno ? ' >> ' : '    ')
+      + curr
+      + '| '
+      + line;
+  }).join('\n');
+
+  // Alter exception message
+  err.path = filename;
+  err.message = (filename || 'ejs') + ':'
+    + lineno + '\n'
+    + context + '\n\n'
+    + err.message;
+
+  throw err;
+};
+escapeFn = escapeFn || function (markup) {
+  return markup == undefined
+    ? ''
+    : String(markup)
+      .replace(_MATCH_HTML, encode_char);
+};
+var _ENCODE_HTML_RULES = {
+      "&": "&amp;"
+    , "<": "&lt;"
+    , ">": "&gt;"
+    , '"': "&#34;"
+    , "'": "&#39;"
+    }
+  , _MATCH_HTML = /[&<>'"]/g;
+function encode_char(c) {
+  return _ENCODE_HTML_RULES[c] || c;
+};
+;
+var __line = 1
+  , __lines = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title><%= heading %> - <%= appDisplayName %></title>\n\n    <meta property=\"og:title\" content=\"<%= heading %>\" />\n    <meta property=\"og:description\" content=\"Open it in <%= appDisplayName %>\" />\n    <meta property=\"og:image\" content=\"/images/zovia-og.png\" />\n    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n\n    <style>\n        :root {\n            --app-primary: <%= primaryColor || '#D6007B' %>;\n            --app-primary-lift: color-mix(in srgb, var(--app-primary), white 22%);\n            --app-primary-deep: color-mix(in srgb, var(--app-primary), black 18%);\n        }\n\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n            min-height: 100vh;\n            color: #E6F3FF;\n            background: linear-gradient(135deg, #0A0F14 0%, #121820 25%, #1A222C 50%, #243038 75%, #2E3A44 100%);\n        }\n\n        .container {\n            min-height: 100vh;\n            display: flex;\n            flex-direction: column;\n            justify-content: flex-start;\n            padding: 40px 16px 16px;\n            max-width: 400px;\n            margin: 0 auto;\n        }\n\n        .card {\n            background: linear-gradient(135deg, #243038 0%, #2E3A44 100%);\n            border: 1px solid rgba(255, 105, 180, 0.2);\n            border-radius: 20px;\n            padding: 24px 16px;\n            text-align: center;\n            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);\n        }\n\n        h1 {\n            font-size: 24px;\n            font-weight: 700;\n            line-height: 1.2;\n            margin-bottom: 8px;\n            overflow-wrap: anywhere;\n        }\n\n        .lead {\n            font-size: 14px;\n            color: rgba(184, 212, 234, 0.8);\n            margin-bottom: 20px;\n        }\n\n        .primary-button {\n            display: block;\n            width: 100%;\n            padding: 14px 20px;\n            background: linear-gradient(135deg, var(--app-primary-lift) 0%, var(--app-primary-deep) 100%);\n            color: #FFFFFF;\n            border-radius: 12px;\n            font-size: 16px;\n            font-weight: 600;\n            text-decoration: none;\n            box-shadow: 0 4px 12px color-mix(in srgb, var(--app-primary) 30%, transparent);\n        }\n\n        .primary-button:active {\n            transform: scale(0.98);\n        }\n\n        .download-section {\n            margin-top: 24px;\n            padding-top: 20px;\n            text-align: center;\n            border-top: 1px solid rgba(230, 243, 255, 0.1);\n        }\n\n        .download-text {\n            font-size: 13px;\n            color: rgba(184, 212, 234, 0.7);\n            margin-bottom: 12px;\n        }\n\n        .store-buttons {\n            display: flex;\n            gap: 12px;\n            justify-content: center;\n        }\n\n        .store-button {\n            display: inline-block;\n        }\n\n        .store-button img {\n            height: 48px;\n            width: auto;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"card\">\n            <h1><%= heading %></h1>\n            <p class=\"lead\">Open it in <%= appDisplayName %></p>\n\n            <a class=\"primary-button\" href=\"<%= deepLink %>\">Open in <%= appDisplayName %></a>\n        </div>\n\n        <div class=\"download-section\">\n            <% if (!iosUrl && !androidUrl) { %>\n            <p class=\"download-text\"><%= appDisplayName %> is coming soon.</p>\n            <% } else { %>\n            <p class=\"download-text\">Don't have <%= appDisplayName %> yet?</p>\n            <div class=\"store-buttons\">\n                <% if (iosUrl) { %>\n                    <a href=\"<%= iosUrl %>\" class=\"store-button\">\n                        <img src=\"/images/apple_store.svg\" alt=\"Download on the App Store\" />\n                    </a>\n                <% } %>\n                <% if (androidUrl) { %>\n                    <a href=\"<%= androidUrl %>\" class=\"store-button\">\n                        <img src=\"/images/google_play.png\" alt=\"Get it on Google Play\" />\n                    </a>\n                <% } %>\n            </div>\n            <% } %>\n        </div>\n    </div>\n</body>\n</html>\n"
+  , __filename = undefined;
+try {
+  var __output = "";
+  function __append(s) { if (s !== undefined && s !== null) __output += s }
+  var __locals = (locals || {}),
+heading = __locals.heading,
+  appDisplayName = __locals.appDisplayName,
+  deepLink = __locals.deepLink,
+  iosUrl = __locals.iosUrl,
+  androidUrl = __locals.androidUrl,
+  primaryColor = __locals.primaryColor;
+    ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>")
+    ; __line = 6
+    ; __append(escapeFn( heading ))
+    ; __append(" - ")
+    ; __append(escapeFn( appDisplayName ))
+    ; __append("</title>\n\n    <meta property=\"og:title\" content=\"")
+    ; __line = 8
+    ; __append(escapeFn( heading ))
+    ; __append("\" />\n    <meta property=\"og:description\" content=\"Open it in ")
+    ; __line = 9
+    ; __append(escapeFn( appDisplayName ))
+    ; __append("\" />\n    <meta property=\"og:image\" content=\"/images/zovia-og.png\" />\n    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n\n    <style>\n        :root {\n            --app-primary: ")
+    ; __line = 15
+    ; __append(escapeFn( primaryColor || '#D6007B' ))
+    ; __append(";\n            --app-primary-lift: color-mix(in srgb, var(--app-primary), white 22%);\n            --app-primary-deep: color-mix(in srgb, var(--app-primary), black 18%);\n        }\n\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n            min-height: 100vh;\n            color: #E6F3FF;\n            background: linear-gradient(135deg, #0A0F14 0%, #121820 25%, #1A222C 50%, #243038 75%, #2E3A44 100%);\n        }\n\n        .container {\n            min-height: 100vh;\n            display: flex;\n            flex-direction: column;\n            justify-content: flex-start;\n            padding: 40px 16px 16px;\n            max-width: 400px;\n            margin: 0 auto;\n        }\n\n        .card {\n            background: linear-gradient(135deg, #243038 0%, #2E3A44 100%);\n            border: 1px solid rgba(255, 105, 180, 0.2);\n            border-radius: 20px;\n            padding: 24px 16px;\n            text-align: center;\n            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);\n        }\n\n        h1 {\n            font-size: 24px;\n            font-weight: 700;\n            line-height: 1.2;\n            margin-bottom: 8px;\n            overflow-wrap: anywhere;\n        }\n\n        .lead {\n            font-size: 14px;\n            color: rgba(184, 212, 234, 0.8);\n            margin-bottom: 20px;\n        }\n\n        .primary-button {\n            display: block;\n            width: 100%;\n            padding: 14px 20px;\n            background: linear-gradient(135deg, var(--app-primary-lift) 0%, var(--app-primary-deep) 100%);\n            color: #FFFFFF;\n            border-radius: 12px;\n            font-size: 16px;\n            font-weight: 600;\n            text-decoration: none;\n            box-shadow: 0 4px 12px color-mix(in srgb, var(--app-primary) 30%, transparent);\n        }\n\n        .primary-button:active {\n            transform: scale(0.98);\n        }\n\n        .download-section {\n            margin-top: 24px;\n            padding-top: 20px;\n            text-align: center;\n            border-top: 1px solid rgba(230, 243, 255, 0.1);\n        }\n\n        .download-text {\n            font-size: 13px;\n            color: rgba(184, 212, 234, 0.7);\n            margin-bottom: 12px;\n        }\n\n        .store-buttons {\n            display: flex;\n            gap: 12px;\n            justify-content: center;\n        }\n\n        .store-button {\n            display: inline-block;\n        }\n\n        .store-button img {\n            height: 48px;\n            width: auto;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"card\">\n            <h1>")
+    ; __line = 115
+    ; __append(escapeFn( heading ))
+    ; __append("</h1>\n            <p class=\"lead\">Open it in ")
+    ; __line = 116
+    ; __append(escapeFn( appDisplayName ))
+    ; __append("</p>\n\n            <a class=\"primary-button\" href=\"")
+    ; __line = 118
+    ; __append(escapeFn( deepLink ))
+    ; __append("\">Open in ")
+    ; __append(escapeFn( appDisplayName ))
+    ; __append("</a>\n        </div>\n\n        <div class=\"download-section\">\n            ")
+    ; __line = 122
+    ;  if (!iosUrl && !androidUrl) { 
+    ; __append("\n            <p class=\"download-text\">")
+    ; __line = 123
+    ; __append(escapeFn( appDisplayName ))
+    ; __append(" is coming soon.</p>\n            ")
+    ; __line = 124
+    ;  } else { 
+    ; __append("\n            <p class=\"download-text\">Don't have ")
+    ; __line = 125
+    ; __append(escapeFn( appDisplayName ))
+    ; __append(" yet?</p>\n            <div class=\"store-buttons\">\n                ")
+    ; __line = 127
+    ;  if (iosUrl) { 
+    ; __append("\n                    <a href=\"")
+    ; __line = 128
+    ; __append(escapeFn( iosUrl ))
+    ; __append("\" class=\"store-button\">\n                        <img src=\"/images/apple_store.svg\" alt=\"Download on the App Store\" />\n                    </a>\n                ")
+    ; __line = 131
+    ;  } 
+    ; __append("\n                ")
+    ; __line = 132
+    ;  if (androidUrl) { 
+    ; __append("\n                    <a href=\"")
+    ; __line = 133
+    ; __append(escapeFn( androidUrl ))
+    ; __append("\" class=\"store-button\">\n                        <img src=\"/images/google_play.png\" alt=\"Get it on Google Play\" />\n                    </a>\n                ")
+    ; __line = 136
+    ;  } 
+    ; __append("\n            </div>\n            ")
+    ; __line = 138
+    ;  } 
+    ; __append("\n        </div>\n    </div>\n</body>\n</html>\n")
+    ; __line = 143
+  return __output;
+} catch (e) {
+  rethrow(e, __lines, __filename, __line, escapeFn);
+}
+
+};

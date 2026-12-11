@@ -2,6 +2,7 @@ const axios = require('axios');
 const express = require('express');
 const path = require('path');
 const { getAppConfig, detectAppId, getAppConfigForSpace } = require('./config/app-configs');
+const { titleOf } = require('./config/title-links');
 
 const PARSE_APP_ID = 'PT5etrzSWIMulTzgbT7jmL7nkt6sa4tdeXgkHJQZ';
 const PARSE_REST_KEY = '1NZ4ZGOHphuZxRiC1h48XblSv9I7X7VgWhiky0lO';
@@ -107,6 +108,32 @@ app.get('/join/:token', async (req, res) => {
       message: 'We couldn\'t load this invite. Please try again later.'
     });
   }
+});
+
+// Route for Matineo title links: /t/<movie|tv>/<tmdb id>-<name words>-<year>.
+// Reads nothing but the path; no lookup, no cookie, no script. Twin of
+// functions/t/[kind]/[slug].js.
+app.get('/t/:kind/:slug', (req, res) => {
+  const title = titleOf(req.params.kind, req.params.slug);
+  if (!title) {
+    return res.status(404).render('error', {
+      title: 'Invalid Link',
+      message: 'This title link is not complete.'
+    });
+  }
+
+  const platform = getAppConfig('matineo');
+  const noun = title.kind === 'tv' ? 'show' : 'film';
+  res.render('title', {
+    heading: title.name
+      ? `${title.name}${title.year ? ` (${title.year})` : ''}`
+      : `A ${noun} on ${platform.displayName}`,
+    appDisplayName: platform.displayName,
+    deepLink: `${platform.scheme}://t/${title.kind}/${title.id}`,
+    iosUrl: platform.appStoreUrl || '',
+    androidUrl: platform.playStoreUrl || '',
+    primaryColor: platform.primaryColor
+  });
 });
 
 // Root route (status message)

@@ -72,6 +72,10 @@ const APP_CONFIGS = {
     displayName: 'Matineo',
     primaryColor: '#D6007B',
     inviteTitle: 'A household',
+    // Read by the title page (/t/...). Both null: it says Matineo is coming
+    // soon. Set them when the listings are live.
+    appStoreUrl: null,
+    playStoreUrl: null,
   },
 
   'zatch': {

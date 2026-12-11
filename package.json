@@ -7,7 +7,7 @@
     "build": "node scripts/build-templates.js",
     "dev": "npm run build && wrangler pages dev public --compatibility-date=2024-09-01",
     "deploy": "npm run build && wrangler pages deploy public --project-name zovia-invite",
-    "test": "npm run build && node --test test/join.test.mjs"
+    "test": "npm run build && node --test test/join.test.mjs test/title.test.mjs"
   },
   "keywords": [],
   "author": "",

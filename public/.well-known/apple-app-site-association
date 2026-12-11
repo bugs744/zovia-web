@@ -30,6 +30,11 @@
             "/": "/join/*",
             "?": { "app": "matineo" },
             "comment": "Matineo household invite links"
+          },
+          {
+            "/": "/t/*",
+            "?": { "app": "matineo" },
+            "comment": "Matineo title links"
           }
         ]
       }

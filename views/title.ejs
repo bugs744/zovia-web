@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= heading %> - <%= appDisplayName %></title>
+
+    <meta property="og:title" content="<%= heading %>" />
+    <meta property="og:description" content="Open it in <%= appDisplayName %>" />
+    <meta property="og:image" content="/images/zovia-og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+        :root {
+            --app-primary: <%= primaryColor || '#D6007B' %>;
+            --app-primary-lift: color-mix(in srgb, var(--app-primary), white 22%);
+            --app-primary-deep: color-mix(in srgb, var(--app-primary), black 18%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            color: #E6F3FF;
+            background: linear-gradient(135deg, #0A0F14 0%, #121820 25%, #1A222C 50%, #243038 75%, #2E3A44 100%);
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 40px 16px 16px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #243038 0%, #2E3A44 100%);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            border-radius: 20px;
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .lead {
+            font-size: 14px;
+            color: rgba(184, 212, 234, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .primary-button {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--app-primary-lift) 0%, var(--app-primary-deep) 100%);
+            color: #FFFFFF;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--app-primary) 30%, transparent);
+        }
+
+        .primary-button:active {
+            transform: scale(0.98);
+        }
+
+        .download-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(230, 243, 255, 0.1);
+        }
+
+        .download-text {
+            font-size: 13px;
+            color: rgba(184, 212, 234, 0.7);
+            margin-bottom: 12px;
+        }
+
+        .store-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .store-button {
+            display: inline-block;
+        }
+
+        .store-button img {
+            height: 48px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1><%= heading %></h1>
+            <p class="lead">Open it in <%= appDisplayName %></p>
+
+            <a class="primary-button" href="<%= deepLink %>">Open in <%= appDisplayName %></a>
+        </div>
+
+        <div class="download-section">
+            <% if (!iosUrl && !androidUrl) { %>
+            <p class="download-text"><%= appDisplayName %> is coming soon.</p>
+            <% } else { %>
+            <p class="download-text">Don't have <%= appDisplayName %> yet?</p>
+            <div class="store-buttons">
+                <% if (iosUrl) { %>
+                    <a href="<%= iosUrl %>" class="store-button">
+                        <img src="/images/apple_store.svg" alt="Download on the App Store" />
+                    </a>
+                <% } %>
+                <% if (androidUrl) { %>
+                    <a href="<%= androidUrl %>" class="store-button">
+                        <img src="/images/google_play.png" alt="Get it on Google Play" />
+                    </a>
+                <% } %>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
