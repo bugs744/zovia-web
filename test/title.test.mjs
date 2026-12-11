@@ -39,6 +39,20 @@ test('a film link names the film and opens Matineo', async () => {
   assert.equal(response.headers.get('Set-Cookie'), null);
 });
 
+test('the page is not indexed and sends no referrer, on a page and on a refusal', async () => {
+  const ok = await get('/t/movie/1-call-this-number-to-claim-your-prize');
+  const refused = await get('/t/person/1-x');
+  assert.equal(ok.status, 200);
+  assert.equal(refused.status, 404);
+  for (const { response } of [ok, refused]) {
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('Content-Type'), 'text/html; charset=utf-8');
+  }
+  assert.match(ok.html, /<meta name="robots" content="noindex">/);
+});
+
 test('a show link with no name says a show', async () => {
   const { status, html } = await get('/t/tv/1399');
   assert.equal(status, 200);

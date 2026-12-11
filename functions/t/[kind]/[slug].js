@@ -27,7 +27,14 @@ const escapeHtml = (value) => {
 function htmlResponse(body, status = 200) {
   return new Response(body, {
     status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      // The heading is words a sender chose in the link: keep it out of search
+      // results, and send no referrer from the page.
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    },
   });
 }
 

@@ -114,6 +114,11 @@ app.get('/join/:token', async (req, res) => {
 // Reads nothing but the path; no lookup, no cookie, no script. Twin of
 // functions/t/[kind]/[slug].js.
 app.get('/t/:kind/:slug', (req, res) => {
+  res.set({
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  });
   const title = titleOf(req.params.kind, req.params.slug);
   if (!title) {
     return res.status(404).render('error', {
